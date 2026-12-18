@@ -9,7 +9,7 @@ import requests
 from tqdm import tqdm
 from IPython.display import display
 
-from impc_api.utils.validators import DownloadFormatValidator
+from impc_api.utils.validators import DownloadFormatValidator, validate_batch_size
 from impc_api.utils.warnings import (
     warning_config,
     RowsParamIgnored,
@@ -41,15 +41,20 @@ def batch_solr_request(
         core (str): name of IMPC solr core.
         params (dict): dictionary containing the API call parameters.
         download (bool, optional): True for download a local file, False to display results as a DataFrame. Defaults to False.
-        batch_size (int, optional): Size of batches to fetch the data. Defaults to 5000.
+        batch_size (int, optional): Size of batches to fetch the data. Must be 1 or greater. Defaults to 5000.
         filename (str, optional): When download=True, select the name of the file. Defaults to 'batch_request'.
         base_url (str, optional): default public IMPC Solr endpoint.
             Override this to use another compatible Solr deployment.
 
+    Raises:
+        ValueError: If batch_size is lower than 1.
 
     Returns:
         pd.DataFrame: if download=False, displays a DataFrame with the results.
     """
+
+    # Reject invalid batch sizes before making any request
+    validate_batch_size(batch_size)
 
     # If params["rows"] is passed, the user is warned about no effect
     if params.get("rows") is not None:

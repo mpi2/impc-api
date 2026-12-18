@@ -8,6 +8,7 @@ Classes:
 
 Functions:
     - get_fields(fields: str) -> List[str]: Parses a comma-separated string of field names into a list.
+    - validate_batch_size(batch_size: int) -> None: Rejects batch sizes that would never finish.
 
 Custom Exceptions:
     - InvalidCoreWarning: Raised for invalid core names.
@@ -56,6 +57,22 @@ class ValidationJson:
 # Function to parse the fields (fl) params in params
 def get_fields(fields: str) -> List[str]:
     return fields.split(",")
+
+
+def validate_batch_size(batch_size: int) -> None:
+    """Checks that a batch size can advance the pagination.
+
+    This raises an error instead of a warning because a batch size below 1 never
+    moves past the first page, so the same request would be repeated indefinitely.
+
+    Args:
+        batch_size (int): Number of docs per request.
+
+    Raises:
+        ValueError: If batch_size is lower than 1.
+    """
+    if batch_size < 1:
+        raise ValueError(f"batch_size must be 1 or greater, got {batch_size}.")
 
 
 class CoreParamsValidator(BaseModel):

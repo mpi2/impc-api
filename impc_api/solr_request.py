@@ -5,7 +5,7 @@ import requests
 from IPython.display import display
 from tqdm import tqdm
 
-from impc_api.utils.validators import CoreParamsValidator
+from impc_api.utils.validators import CoreParamsValidator, validate_batch_size
 
 RequestTimeout = Union[float, Tuple[float, float]]
 SolrRequestResult = Optional[
@@ -192,8 +192,11 @@ def batch_request(
     Args:
          core (str): name of IMPC solr core.
          params (dict): dictionary containing the API call parameters.
-        batch_size (int): Size of batches (number of docs) per request.
+        batch_size (int): Size of batches (number of docs) per request. Must be 1 or greater.
         base_url (str, optional): default public IMPC Solr endpoint.
+
+     Raises:
+         ValueError: If batch_size is lower than 1.
 
      Returns:
          pandas.DataFrame: Pandas.DataFrame object with the information requested.
@@ -208,6 +211,9 @@ def batch_request(
              batch_size=100
          )
     """
+
+    # Reject invalid batch sizes before making any request
+    validate_batch_size(batch_size)
 
     if "rows" in "params":
         print(
