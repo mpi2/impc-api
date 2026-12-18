@@ -5,7 +5,11 @@
 ## Installation Instructions
 
 0. Ensure that Python is installed on your system. The minimum required version is 3.12.
-   Python 3.10 will not be supported after version 2.0.0.
+   We recommend using the latest patch release of your Python version, as these include security fixes.
+
+   > **Note:** Version 2.1.x is the last to support Python 3.12. Future versions will require a higher version of Python.
+   > This change is made to address vulnerabilities and include fixes.
+   > Version 2.0.0 was the last to support Python 3.10 and 3.11.
 
 1. **Create a virtual environment (optional but recommended)**:
 On Mac or Linux:
